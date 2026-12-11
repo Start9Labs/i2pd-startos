@@ -107,7 +107,7 @@ Five interfaces, plus one port deliberately bound **without** one.
 | I2P SSU2 Transport  | `ssu2`    | p2p  | 4450 | Peer-to-peer transport (UDP)       |
 | I2P NTCP2 Transport | `ntcp2`   | p2p  | 4451 | Peer-to-peer transport (TCP)       |
 
-The HTTP proxy listens on IPv4 and IPv6. SOCKS remains IPv4-only: i2pd 3.0.0 requires an IPv4 listener to reply to SOCKS UDP association requests.
+The HTTP proxy listens on IPv4 and IPv6. SOCKS remains IPv4-only: i2pd 3.0.0 requires an IPv4 listener to reply to SOCKS UDP association requests. StartOS forwards TCP and UDP on the SOCKS port; i2pd uses that port for its first UDP association.
 
 **The HTTP proxy's address helper is off by default** (`addresshelper = false`). With it on, a link carrying an `i2paddresshelper=` parameter — what jump services hand out — can add or change an entry in the router's address book. Configure Router turns it on.
 
@@ -214,7 +214,7 @@ The empty-network-database case is usually not an I2P fault: reseeding resolves 
 
 ## Backups and Restore
 
-The `i2pd` volume, minus what the router rebuilds for itself. Excluded: `netDb/`, `peerProfiles/`, `addressbook/`, `tags/`, `certificates/`, and the pidfile — all re-derived by reseeding. What is left is the configuration, the router identity in `router.keys` and `router.info`, and **every tunnel key**.
+Backups exclude only the volume-root paths `netDb/`, `peerProfiles/`, `tags/`, `certificates`, and `i2pd.pid`. They keep the configuration, router identity, **every tunnel key**, and `addressbook/`, which stores user-added names that reseeding cannot recover.
 
 **`router.info` is derived state that is deliberately kept.** Restoring `router.keys` without it lands i2pd on a "malformed, creating new" path that emits one `Identity` parse error per netDb entry before it recovers.
 

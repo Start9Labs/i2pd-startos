@@ -240,7 +240,7 @@ export async function reloadI2pdTunnels(effects: T.Effects): Promise<void> {
       effects,
       { imageId: 'i2pd' },
       sdk.Mounts.of().mountVolume({
-        volumeId: 'i2pd',
+        volume: sdk.volumes.i2pd,
         subpath: null,
         mountpoint: '/var/lib/i2pd',
         readonly: true,

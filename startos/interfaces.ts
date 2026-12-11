@@ -20,6 +20,8 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const socksMulti = sdk.MultiHost.of(effects, socksHostId)
   const socksOrigin = await socksMulti.bindPort(socksPort, {
     protocol: null,
+    // The first SOCKS5 UDP association uses the listener port.
+    transport: ['tcp', 'udp'],
     preferredExternalPort: socksPort,
     addSsl: null,
     secure: { ssl: false },
@@ -40,6 +42,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const httpMulti = sdk.MultiHost.of(effects, 'http-multi')
   const httpOrigin = await httpMulti.bindPort(4444, {
     protocol: null,
+    transport: 'tcp',
     preferredExternalPort: 4444,
     addSsl: null,
     secure: { ssl: false },
@@ -65,6 +68,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   // `sdk.host.getBridgeAddress`, never on the LAN, clearnet, or Tor.
   await sdk.MultiHost.of(effects, samHostId).bindPort(samPort, {
     protocol: null,
+    transport: 'tcp',
     preferredExternalPort: samPort,
     addSsl: null,
     secure: { ssl: false },
@@ -110,6 +114,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const ssu2Multi = sdk.MultiHost.of(effects, 'ssu2-multi')
   const ssu2Origin = await ssu2Multi.bindPort(ssu2Port, {
     protocol: null,
+    transport: 'udp',
     preferredExternalPort: ssu2Port,
     addSsl: null,
     secure: { ssl: false },
@@ -130,6 +135,7 @@ export const setInterfaces = sdk.setupInterfaces(async ({ effects }) => {
   const ntcp2Multi = sdk.MultiHost.of(effects, 'ntcp2-multi')
   const ntcp2Origin = await ntcp2Multi.bindPort(ntcp2Port, {
     protocol: null,
+    transport: 'tcp',
     preferredExternalPort: ntcp2Port,
     addSsl: null,
     secure: { ssl: false },

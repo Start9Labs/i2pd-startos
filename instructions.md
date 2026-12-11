@@ -23,7 +23,7 @@ The HTTP proxy accepts IPv4 and IPv6 connections. Use an IPv4 address for the SO
 
 Please note that these proxies only work for routing traffic to internal .i2p and .b32.i2p addresses. They are not general-purpose privacy proxies for accessing the regular internet (clearnet).
 
-Jump-service links, which add an I2P name to the router's address book as you open them, work only with **Address Helper** turned on in the **Configure Router** action. It is off by default; with it on, such a link can also change an existing entry.
+Jump-service links, which add an I2P name to the router's address book as you open them, work only with **Address Helper** turned on in the **Configure Router** action. It is off by default; with it on, such a link can also change an existing entry. Backups keep saved address-book entries.
 
 ## Hosting Services on I2P
 

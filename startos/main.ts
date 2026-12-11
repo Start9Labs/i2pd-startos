@@ -19,7 +19,11 @@ import {
 } from './utils'
 
 /** Accepts the self-signed certificate on loopback only. */
-const i2pControlRpc = (method: string, params: Record<string, unknown>) =>
+const i2pControlRpc = (
+  method: string,
+  params: Record<string, unknown>,
+  signal: AbortSignal,
+) =>
   new Promise<any>((resolve, reject) => {
     const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
     const req = request(
@@ -32,9 +36,11 @@ const i2pControlRpc = (method: string, params: Record<string, unknown>) =>
           'Content-Length': Buffer.byteLength(body),
         },
         rejectUnauthorized: false,
+        signal,
       },
       (res) => {
         let data = ''
+        res.on('error', reject)
         res.on('data', (chunk: string) => (data += chunk))
         res.on('end', () => {
           try {
@@ -56,23 +62,30 @@ const i2pControlRpc = (method: string, params: Record<string, unknown>) =>
  * the states that will not resolve on their own report `failure` and say what
  * is wrong, so "still starting" cannot mean "never".
  */
-async function checkRouter(): Promise<healthFns.HealthCheckResult> {
+async function checkRouter(
+  signal: AbortSignal,
+): Promise<healthFns.HealthCheckResult> {
   try {
-    const auth = await i2pControlRpc('Authenticate', {
-      API: 1,
-      Password: I2PCONTROL_PASSWORD,
-    })
+    const auth = await i2pControlRpc(
+      'Authenticate',
+      { API: 1, Password: I2PCONTROL_PASSWORD },
+      signal,
+    )
     const token = auth?.result?.Token
     if (typeof token !== 'string' || !token) {
       throw new Error('I2PControl authentication failed')
     }
-    const info = await i2pControlRpc('RouterInfo', {
-      Token: token,
-      'i2p.router.net.status': null,
-      'i2p.router.net.error': null,
-      'i2p.router.netdb.knownpeers': null,
-      'i2p.router.netdb.activepeers': null,
-    })
+    const info = await i2pControlRpc(
+      'RouterInfo',
+      {
+        Token: token,
+        'i2p.router.net.status': null,
+        'i2p.router.net.error': null,
+        'i2p.router.netdb.knownpeers': null,
+        'i2p.router.netdb.activepeers': null,
+      },
+      signal,
+    )
     const netStatus = info?.result?.['i2p.router.net.status']
     const netError = info?.result?.['i2p.router.net.error']
     const knownPeers = info?.result?.['i2p.router.netdb.knownpeers']
@@ -171,7 +184,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     effects,
     { imageId: 'i2pd' },
     sdk.Mounts.of().mountVolume({
-      volumeId: 'i2pd',
+      volume: sdk.volumes.i2pd,
       subpath: null,
       mountpoint: '/var/lib/i2pd',
       readonly: false,
