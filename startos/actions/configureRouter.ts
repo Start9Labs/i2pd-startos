@@ -102,7 +102,7 @@ const inputSpec = InputSpec.of({
     default: null,
     patterns: [
       {
-        regex: '^https://',
+        regex: 'https://\\S+',
         description: i18n('Must be an HTTPS URL'),
       },
     ],

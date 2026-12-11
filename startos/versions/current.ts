@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.0.0:2',
+  version: '3.0.0:3',
   releaseNotes: {
     en_US:
-      'The HTTP proxy’s address helper is opt-in: links opened through the proxy cannot add or change address-book entries unless you turn on Address Helper in Configure Router. The I2P Router Console requires signing in; run the Set Console Password action to get your credentials.',
+      'I2Pd stops without waiting for a running health check to finish. Backups keep saved address-book entries and all I2P tunnel keys. Configure Router accepts custom HTTPS reseed URLs.',
     es_ES:
-      'El asistente de direcciones del proxy HTTP es opcional: los enlaces abiertos a través del proxy no pueden añadir ni cambiar entradas de la libreta de direcciones a menos que active Asistente de direcciones en Configurar Router. La consola del router I2P requiere iniciar sesión; ejecute la acción Establecer contraseña de la consola para obtener sus credenciales.',
+      'I2Pd se detiene sin esperar a que termine una comprobación de estado en curso. Las copias de seguridad conservan las entradas guardadas de la libreta de direcciones y todas las claves de los túneles I2P. Configurar Router acepta URL HTTPS personalizadas para el reseed.',
     de_DE:
-      'Der Adresshelfer des HTTP-Proxys ist optional: Über den Proxy geöffnete Links können keine Adressbucheinträge hinzufügen oder ändern, solange Sie Adresshelfer unter „Router konfigurieren“ nicht einschalten. Die I2P-Routerkonsole erfordert eine Anmeldung; führen Sie die Aktion Konsolenpasswort festlegen aus, um Ihre Zugangsdaten zu erhalten.',
+      'I2Pd wird beendet, ohne auf den Abschluss einer laufenden Statusprüfung zu warten. Sicherungen enthalten gespeicherte Adressbucheinträge und alle I2P-Tunnelschlüssel. Unter „Router konfigurieren“ lassen sich benutzerdefinierte HTTPS-Reseed-URLs speichern.',
     pl_PL:
-      'Pomocnik adresów proxy HTTP jest opcjonalny: linki otwierane przez proxy nie mogą dodawać ani zmieniać wpisów książki adresowej, dopóki nie włączysz opcji Pomocnik adresów w Konfiguruj Router. Konsola routera I2P wymaga zalogowania; uruchom akcję Ustaw hasło konsoli, aby otrzymać dane logowania.',
+      'I2Pd zatrzymuje się bez czekania na zakończenie trwającego sprawdzania stanu. Kopie zapasowe zachowują zapisane wpisy książki adresowej i wszystkie klucze tuneli I2P. Akcja Konfiguruj router przyjmuje własne adresy HTTPS serwerów reseed.',
     fr_FR:
-      'L’assistant d’adresses du proxy HTTP est facultatif : les liens ouverts via le proxy ne peuvent ajouter ni modifier d’entrées du carnet d’adresses tant que vous n’activez pas Assistant d’adresses dans Configurer le routeur. La console du routeur I2P exige une connexion ; exécutez l’action Définir le mot de passe de la console pour obtenir vos identifiants.',
+      'I2Pd s’arrête sans attendre la fin d’une vérification d’état en cours. Les sauvegardes conservent les entrées enregistrées du carnet d’adresses et toutes les clés des tunnels I2P. L’action Configurer le routeur accepte les URL HTTPS personnalisées de réensemencement.',
   },
   migrations: {
     up: async () => {},

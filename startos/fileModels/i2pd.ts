@@ -39,7 +39,7 @@ export const routerShape = z.looseObject({
   // Peer-test detection always lands on "Symmetric NAT" under the bridge's MASQUERADE.
   externalHost: z
     .string()
-    .regex(/^[^\n\r]*$/)
+    .regex(/^[^\n\r]+$/)
     .optional()
     .catch(undefined),
   reseedUrl: z.string().url().optional().catch(undefined),
