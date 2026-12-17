@@ -173,7 +173,7 @@ Clears what the router has cached about the I2P network and restarts, so it sele
 - **What it changes:** generates a key, derives the address, records the tunnel in the model, and regenerates the tunnel configuration.
 - **It can also import an existing key**, which is how an address is moved between servers.
 - **Repeat safety:** each run without an imported key produces a **new** address.
-- **It refuses five cases**, each with its own error: this package's own interfaces, which are not tunnel endpoints; a binding that is not exposed; a binding with no bridge-reachable address to forward to; a plaintext tunnel over a binding that terminates its own TLS, which needs an SSL tunnel instead; and a second binding of the same port and SSL setting on an address that already has one.
+- **It refuses** this package's own interfaces; disabled bindings or selected interfaces that are no longer exported; bindings with no bridge-reachable address; plaintext tunnels over TLS-only bindings; and duplicate port and SSL settings on an existing I2P address.
 
 ### Delete I2P Tunnel — hidden
 

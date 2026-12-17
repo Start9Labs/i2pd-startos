@@ -8,7 +8,7 @@ import {
 } from '../fileModels/i2pd'
 import { sdk } from '../sdk'
 import { i18n } from '../i18n'
-import { bridgeHost, parseI2pKey, reloadI2pdTunnels } from '../utils'
+import { parseI2pKey, reloadI2pdTunnels } from '../utils'
 
 const { InputSpec, Value, Variants } = sdk
 
@@ -150,7 +150,8 @@ export const addI2pTunnel = sdk.Action.withInput(
     if (!input.urlPluginMetadata) {
       throw new Error('This action must be invoked through the URL plugin')
     }
-    const { packageId, hostId, internalPort } = input.urlPluginMetadata
+    const { packageId, hostId, interfaceId, internalPort } =
+      input.urlPluginMetadata
     const address = input.address as {
       selection: string
       value: { privateKey?: string | null }
@@ -166,14 +167,9 @@ export const addI2pTunnel = sdk.Action.withInput(
 
     const host = await sdk.host.get(effects, { hostId, packageId }).once()
     const binding = host?.bindings[internalPort]
+    const targetInterface = binding?.interfaces[interfaceId]
 
-    // Build port entry: either SSL or non-SSL based on toggle
-    const newPorts: Record<
-      string,
-      { target: string; ssl: boolean; internalPort: number }
-    > = {}
-
-    if (!binding?.enabled) {
+    if (!binding?.enabled || !targetInterface) {
       throw new Error(
         i18n(
           'Cannot create an I2P tunnel for ${package}: interface binding ${port} is not exposed, so there is no reachable endpoint to forward to.',
@@ -182,46 +178,41 @@ export const addI2pTunnel = sdk.Action.withInput(
       )
     }
 
-    if (input.ssl && binding.options.addSsl) {
-      const addr = bridgeHost(host, internalPort, true)
-      if (addr) {
-        newPorts[String(binding.options.addSsl.preferredExternalPort)] = {
-          target: `${addr.hostname}:${addr.port}`,
-          ssl: true,
-          internalPort,
-        }
-      }
-    } else {
-      // A binding that terminates its own TLS (native `secure.ssl`) has no
-      // plaintext endpoint, so a non-SSL tunnel can't honestly serve it.
-      if (binding.options.secure?.ssl === true) {
-        throw new Error(
-          i18n(
-            'Cannot create a non-SSL I2P tunnel for ${package}: its interface is SSL-only. Create an SSL I2P tunnel instead.',
-            { package: packageId },
-          ),
-        )
-      }
-      const addr = bridgeHost(host, internalPort, false)
-      if (addr) {
-        newPorts[String(binding.options.preferredExternalPort)] = {
-          target: `${addr.hostname}:${addr.port}`,
-          ssl: false,
-          internalPort,
-        }
-      }
+    const sslOptions = input.ssl ? binding.options.addSsl : null
+    const ssl = sslOptions != null
+    // A binding that terminates its own TLS (native `secure.ssl`) has no
+    // plaintext endpoint, so a non-SSL tunnel can't honestly serve it.
+    if (!ssl && binding.options.secure?.ssl === true) {
+      throw new Error(
+        i18n(
+          'Cannot create a non-SSL I2P tunnel for ${package}: its interface is SSL-only. Create an SSL I2P tunnel instead.',
+          { package: packageId },
+        ),
+      )
     }
 
-    // Without a target the tunnel would be written with no ports: the key is
-    // generated and the address recorded, but `generateTunnelsConf` skips a
-    // portless entry and nothing ever serves it.
-    if (Object.keys(newPorts).length === 0) {
+    // i2pd's resolver callback can outlive the tunnel.
+    const target = targetInterface.addressInfo.bridge.filter({
+      kind: 'ipv4',
+      predicate: (addr) => addr.ssl === ssl,
+    }).hostnames[0]
+    if (target?.port == null) {
       throw new Error(
         i18n(
           'Cannot create an I2P tunnel for ${package}: interface binding ${port} has no bridge-reachable address to forward to.',
           { package: packageId, port: String(internalPort) },
         ),
       )
+    }
+
+    // Build port entry: either SSL or non-SSL based on toggle
+    const externalPort = (sslOptions ?? binding.options).preferredExternalPort
+    const newPorts = {
+      [String(externalPort)]: {
+        target: `${target.hostname}:${target.port}`,
+        ssl,
+        internalPort,
+      },
     }
 
     // Load current config
@@ -253,11 +244,11 @@ export const addI2pTunnel = sdk.Action.withInput(
       const existing = services[index]
       if (existing) {
         const duplicate = Object.values(existing.ports).some(
-          (p) => p.ssl === !!input.ssl && p.internalPort === internalPort,
+          (p) => p.ssl === ssl && p.internalPort === internalPort,
         )
         if (duplicate) {
           throw new Error(
-            input.ssl
+            ssl
               ? i18n(
                   'This I2P address already has an SSL binding for this port',
                 )
