@@ -1,12 +1,15 @@
-import { FileHelper, utils } from '@start9labs/start-sdk'
+import { FileHelper } from '@start9labs/start-sdk'
+import type { T } from '@start9labs/start-sdk'
 import { addI2pTunnel } from '../actions/addI2pTunnel'
 import { deleteI2pTunnel } from '../actions/deleteI2pTunnel'
 import {
   tunnelDir,
   i2pdConfig,
+  ownAddresses,
   generateI2pdConf,
   generateTunnelsConf,
 } from '../fileModels/i2pd'
+import type { AddressHost } from '../fileModels/ownAddresses'
 import { removeDestinationKeys, removeTunnelFiles } from '../tunnelFiles'
 import { reloadI2pdTunnels } from '../utils'
 import { sdk } from '../sdk'
@@ -14,6 +17,58 @@ import { sdk } from '../sdk'
 export const registerUrlPlugin = sdk.setupOnInit(async (effects) =>
   sdk.plugin.url.register(effects, { tableAction: addI2pTunnel }),
 )
+
+function lookupHost(effects: T.Effects, { packageId, hostId }: AddressHost) {
+  const host = sdk.host.get(effects, { packageId, hostId })
+  const unavailable = (e: unknown) => {
+    console.warn(`Skipping cleanup for ${packageId}/${hostId}: ${String(e)}`)
+    return undefined
+  }
+  return {
+    const: () => host.const().catch(unavailable),
+    once: () => host.once().catch(unavailable),
+  }
+}
+
+async function exportI2pUrl(
+  effects: T.Effects,
+  hostnameInfo: Omit<T.PluginHostnameInfo, 'public' | 'info'>,
+  removeAction: typeof deleteI2pTunnel | null,
+) {
+  await sdk.plugin.url
+    .exportUrl(effects, {
+      hostnameInfo: { ...hostnameInfo, public: true, info: null },
+      removeAction,
+      overflowActions: [],
+    })
+    .catch((e) => {
+      console.error('Failed to export url', e)
+    })
+}
+
+async function exportOwnAddresses(effects: T.Effects) {
+  const addresses = (await ownAddresses.read().const(effects)) ?? []
+  for (const { packageId, hostId, internalPort, hostname } of addresses) {
+    const target = { packageId, hostId }
+    const lookup = lookupHost(effects, target)
+    const host = await lookup.const()
+    if (host === null) {
+      await ownAddresses.pruneHost(
+        effects,
+        target,
+        async () => (await lookup.once()) === null,
+      )
+      continue
+    }
+    if (hostname === null || !host?.bindings[internalPort]) continue
+
+    await exportI2pUrl(
+      effects,
+      { packageId, hostId, internalPort, hostname, ssl: false, port: null },
+      null,
+    )
+  }
+}
 
 export const exportUrls = sdk.plugin.url.setupExportedUrls(
   async ({ effects }) => {
@@ -32,16 +87,8 @@ export const exportUrls = sdk.plugin.url.setupExportedUrls(
         // Prune only on a confirmed-gone host. `sdk.host.get` returns null when
         // the host no longer exists; a thrown lookup (e.g. a legacy entry the
         // OS can't resolve) keeps the entry and its key material.
-        let host: utils.FilledHost | null
-        try {
-          host = await sdk.host.get(effects, { hostId, packageId }).const()
-        } catch (e) {
-          console.warn(
-            `Skipping cleanup for ${packageId}/${hostId}: ${String(e)}`,
-          )
-          continue
-        }
-        if (host) continue // host still exists — keep the tunnel
+        const host = await lookupHost(effects, { hostId, packageId }).const()
+        if (host !== null) continue
 
         for (const index of Object.keys(services ?? {})) {
           const hostname = await removeTunnelFiles(
@@ -107,27 +154,23 @@ export const exportUrls = sdk.plugin.url.setupExportedUrls(
             svc?.ports ?? {},
           )) {
             if (!portInfo) continue
-            await sdk.plugin.url
-              .exportUrl(effects, {
-                hostnameInfo: {
-                  packageId,
-                  hostId,
-                  internalPort: portInfo.internalPort,
-                  ssl: portInfo.ssl,
-                  public: true,
-                  hostname: hostname.trim(),
-                  port: parseInt(externalPort, 10),
-                  info: null,
-                },
-                removeAction: deleteI2pTunnel,
-                overflowActions: [],
-              })
-              .catch((e) => {
-                console.error('Failed to export url', e)
-              })
+            await exportI2pUrl(
+              effects,
+              {
+                packageId,
+                hostId,
+                internalPort: portInfo.internalPort,
+                ssl: portInfo.ssl,
+                hostname: hostname.trim(),
+                port: parseInt(externalPort, 10),
+              },
+              deleteI2pTunnel,
+            )
           }
         }
       }
     }
+
+    await exportOwnAddresses(effects)
   },
 )

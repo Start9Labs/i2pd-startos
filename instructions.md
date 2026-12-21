@@ -31,6 +31,8 @@ To give any installed application a `.b32.i2p` address, open that service, go to
 
 Two things will stop an address being created. If the interface serves HTTPS only, leave **SSL** switched on — a plaintext tunnel would have nothing to forward to. And if the interface is not exposed at all, enable it first, for the same reason.
 
+Some services, such as Bitcoin, can run their own I2P address through this router. On an interface where a service does that, the **I2Pd** section shows its address with no delete button, and **Add I2P Tunnel** is refused: turn I2P on or off in the settings of that service instead.
+
 The address joins the interface's other addresses immediately, but expect a few minutes before it is reachable over I2P — the router has to build inbound tunnels and publish the address to the network first.
 
 ## Relaying for Others

@@ -9,6 +9,7 @@ import {
   socksPort,
   ssu2Port,
 } from '../utils'
+import { ownAddressStore } from './ownAddresses'
 
 const portInfoShape = z.looseObject({
   target: z.string(),
@@ -270,4 +271,8 @@ export function generateTunnelsConf(config: I2pdConfig): string {
 export const i2pdConfig = FileHelper.json(
   { base: sdk.volumes.i2pd, subpath: 'config.json' },
   shape,
+)
+
+export const ownAddresses = ownAddressStore(
+  sdk.volumes.i2pd.subpath('own-addresses.json'),
 )

@@ -37,4 +37,5 @@ verified, tried, and decided belongs in the commit message and the PR body.
 - **Prune a tunnel only when `sdk.host.get` returns `null`.** A lost key is a permanently lost address, and a _thrown_ lookup is not evidence the host is gone.
 - **Don't turn `i2pd.conf` or `tunnels.conf` into a file model.** They are generated from `config.json` and re-emitted on every init, which is how an upgrade ships generator changes.
 - **Don't rename or change `samHostId`, `samPort`, `socksHostId` or `socksPort` — the `-multi` in the host ids included — or move them out of `startos/utils.ts`.** Dependents import them by that path, and nothing in this repo would fail.
+- **Don't rename the `set-own-address` action id or move `startos/ownAddress.ts`.** Services that manage their own address import the one and call the other.
 - **Keep the health check in `main`.** Only the main procedure reaches the daemon's I2PControl port on `127.0.0.1`; that is why `reloadI2pdTunnels` shells into a temp subcontainer.
