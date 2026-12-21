@@ -1,5 +1,4 @@
 import { FileHelper, utils } from '@start9labs/start-sdk'
-import { rm } from 'fs/promises'
 import { addI2pTunnel } from '../actions/addI2pTunnel'
 import { deleteI2pTunnel } from '../actions/deleteI2pTunnel'
 import {
@@ -8,6 +7,7 @@ import {
   generateI2pdConf,
   generateTunnelsConf,
 } from '../fileModels/i2pd'
+import { removeDestinationKeys, removeTunnelFiles } from '../tunnelFiles'
 import { reloadI2pdTunnels } from '../utils'
 import { sdk } from '../sdk'
 
@@ -23,6 +23,7 @@ export const exportUrls = sdk.plugin.url.setupExportedUrls(
     // Phase 1: Remove I2P tunnel entries whose target interface no longer exists
     const cleaned = structuredClone(i2pServices)
     const removed: string[] = []
+    const removedHostnames: string[] = []
 
     for (const [packageId, hosts] of Object.entries(cleaned)) {
       if (!hosts) continue
@@ -43,13 +44,11 @@ export const exportUrls = sdk.plugin.url.setupExportedUrls(
         if (host) continue // host still exists — keep the tunnel
 
         for (const index of Object.keys(services ?? {})) {
-          await rm(
-            sdk.volumes.i2pd.subpath(tunnelDir(packageId, hostId, index)),
-            {
-              recursive: true,
-              force: true,
-            },
+          const hostname = await removeTunnelFiles(
+            sdk.volumes.i2pd.path,
+            tunnelDir(packageId, hostId, index),
           )
+          if (hostname) removedHostnames.push(hostname)
         }
         delete hosts[hostId]
         removed.push(`${packageId}/${hostId}`)
@@ -88,6 +87,7 @@ export const exportUrls = sdk.plugin.url.setupExportedUrls(
           generateTunnelsConf(updated),
         )
         await reloadI2pdTunnels(effects)
+        await removeDestinationKeys(sdk.volumes.i2pd.path, removedHostnames)
       }
     }
 

@@ -1,4 +1,3 @@
-import { rm } from 'fs/promises'
 import {
   defaultRouter,
   i2pdConfig,
@@ -8,6 +7,7 @@ import {
 } from '../fileModels/i2pd'
 import { sdk } from '../sdk'
 import { i18n } from '../i18n'
+import { removeDestinationKeys, removeTunnelFiles } from '../tunnelFiles'
 import { reloadI2pdTunnels } from '../utils'
 
 const { InputSpec, Value } = sdk
@@ -52,6 +52,7 @@ export const deleteI2pTunnel = sdk.Action.withInput(
     const services = i2pServices[packageId]?.[hostId]
     if (!services) return
 
+    let deleted = false
     for (const [key, svc] of Object.entries(services)) {
       let tunnelHostname: string | undefined
       try {
@@ -78,10 +79,11 @@ export const deleteI2pTunnel = sdk.Action.withInput(
       // If no ports remain, remove the entire entry and clean up files
       if (Object.keys(svc.ports).length === 0) {
         delete services[key]
-        await rm(sdk.volumes.i2pd.subpath(tunnelDir(packageId, hostId, key)), {
-          recursive: true,
-          force: true,
-        })
+        await removeTunnelFiles(
+          sdk.volumes.i2pd.path,
+          tunnelDir(packageId, hostId, key),
+        )
+        deleted = true
       }
       break
     }
@@ -111,5 +113,6 @@ export const deleteI2pTunnel = sdk.Action.withInput(
       generateTunnelsConf(updatedConfig),
     )
     await reloadI2pdTunnels(effects)
+    if (deleted) await removeDestinationKeys(sdk.volumes.i2pd.path, [hostname])
   },
 )
