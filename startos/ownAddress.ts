@@ -8,7 +8,7 @@ import {
 type Sdk = ReturnType<StartSdk<T.SDKManifest>['build']>
 
 /** The first I2Pd release with Set Own Address. */
-const servicesMaySetAddresses = VersionRange.parse('>=3.0.0:5')
+const servicesMaySetAddresses = VersionRange.parse('>=3.0.0:6')
 
 export type OwnI2pAddress = {
   hostId: T.HostId

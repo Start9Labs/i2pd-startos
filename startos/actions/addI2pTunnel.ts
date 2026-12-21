@@ -1,11 +1,13 @@
 import {
   defaultRouter,
   i2pdConfig,
+  ownAddresses,
   nextKey,
   tunnelDir,
   generateI2pdConf,
   generateTunnelsConf,
 } from '../fileModels/i2pd'
+import type { AddressBinding } from '../fileModels/ownAddresses'
 import { sdk } from '../sdk'
 import { i18n } from '../i18n'
 import { parseI2pKey, reloadI2pdTunnels } from '../utils'
@@ -108,17 +110,8 @@ const inputSpec = InputSpec.of({
   }),
 }))
 
-async function refuseManagedBinding(binding: {
-  packageId: string
-  hostId: string
-  internalPort: number
-}) {
-  const config = await i2pdConfig.read().once()
-  if (
-    config?.ownAddresses[binding.packageId]?.[binding.hostId]?.[
-      String(binding.internalPort)
-    ]
-  ) {
+async function refuseManagedBinding(binding: AddressBinding) {
+  if (await ownAddresses.has(binding)) {
     throw new Error(
       i18n(
         'This service manages its own I2P address on this interface, so it needs no tunnel. Turn I2P on or off in the settings of the service.',
@@ -290,7 +283,6 @@ export const addI2pTunnel = sdk.Action.withInput(
     const updatedConfig = {
       ...config,
       i2pServices,
-      ownAddresses: config?.ownAddresses ?? {},
       floodfill: config?.floodfill ?? { enabled: false },
       router: config?.router ?? defaultRouter,
       resetPending: config?.resetPending ?? false,

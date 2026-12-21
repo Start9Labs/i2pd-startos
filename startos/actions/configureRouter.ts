@@ -172,7 +172,6 @@ export const configureRouter = sdk.Action.withInput(
     const updatedConfig = {
       ...config,
       i2pServices: config?.i2pServices ?? {},
-      ownAddresses: config?.ownAddresses ?? {},
       floodfill: { enabled: input.floodfill },
       router: {
         bandwidth: input.bandwidth,

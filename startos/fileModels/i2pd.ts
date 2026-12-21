@@ -9,6 +9,7 @@ import {
   socksPort,
   ssu2Port,
 } from '../utils'
+import { ownAddressStore } from './ownAddresses'
 
 const portInfoShape = z.looseObject({
   target: z.string(),
@@ -51,19 +52,6 @@ const shape = z.looseObject({
     .record(
       z.string(),
       z.record(z.string(), z.record(z.string(), i2pServiceEntryShape)),
-    )
-    .catch({}),
-  /** Addresses services serve themselves over SAM: package, host, internal port. */
-  ownAddresses: z
-    .record(
-      z.string(),
-      z.record(
-        z.string(),
-        z.record(
-          z.string(),
-          z.looseObject({ hostname: z.string().nullable() }).optional(),
-        ),
-      ),
     )
     .catch({}),
   floodfill: floodfillShape.catch({
@@ -283,4 +271,8 @@ export function generateTunnelsConf(config: I2pdConfig): string {
 export const i2pdConfig = FileHelper.json(
   { base: sdk.volumes.i2pd, subpath: 'config.json' },
   shape,
+)
+
+export const ownAddresses = ownAddressStore(
+  sdk.volumes.i2pd.subpath('own-addresses.json'),
 )

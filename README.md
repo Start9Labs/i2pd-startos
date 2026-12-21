@@ -65,6 +65,7 @@ Paths below are relative to the volume root, so `etc/i2pd/i2pd.conf` is
 | Path                               | Written by  | Holds                                                   |
 | ---------------------------------- | ----------- | ------------------------------------------------------- |
 | `config.json`                      | The package | The file model — see [File Models](#file-models)        |
+| `own-addresses.json` | The package | Bindings whose service manages its own I2P address |
 | `etc/i2pd/i2pd.conf`               | The package | The generated router configuration                      |
 | `etc/i2pd/tunnels.conf`            | The package | The generated tunnel definitions                        |
 | `tunnels/<pkg>/<host>/tunnel_<n>/` | The package | One tunnel's `.dat` key and its `hostname`              |
@@ -81,6 +82,7 @@ One model, and two generated files that are not models.
 | File           | Format | Modelled                | Written by                    |
 | -------------- | ------ | ----------------------- | ----------------------------- |
 | `config.json`  | JSON   | Yes — `FileHelper.json` | Init, the actions, the plugin |
+| `own-addresses.json` | JSON | Yes — `FileHelper.json` | Set Own Address, the plugin |
 | `i2pd.conf`    | INI    | No — generated          | The package, from the model   |
 | `tunnels.conf` | INI    | No — generated          | The package, from the model   |
 
@@ -188,7 +190,7 @@ The counterpart, also invoked through the plugin.
 
 Run by another service, never by a user. A service that creates its own destination over SAM, as Bitcoin does, runs it to claim one of its own bindings and report the address it serves there, if it has one.
 
-- **What it changes:** the binding's entry under `ownAddresses` in the model. The plugin lists the address in that interface's I2Pd section with no delete button, because the key belongs to the service and the router configuration has no tunnel for it.
+- **What it changes:** the binding's entry in `own-addresses.json`. The plugin lists the address in that interface's I2Pd section with no delete button, because the key belongs to the service and the router configuration has no tunnel for it.
 - **While a binding is claimed**, Add I2P Tunnel refuses it, even when the service has no address to list. Tunnels added earlier stay and can still be deleted.
 - **A service can claim only its own bindings.** StartOS supplies the caller's identity.
 - **A service calls it through `setupOwnI2pAddress`** from `i2pd-startos/startos/ownAddress`.
