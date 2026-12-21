@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '3.0.0:4',
+  version: '3.0.0:5',
   releaseNotes: {
     en_US:
-      'Add I2P Tunnel checks that the selected interface is still exposed before creating an address. Existing I2P addresses are unchanged.',
+      'Deleting an I2P tunnel now also removes its empty folders and the encryption keys I2P kept for its address.',
     es_ES:
-      'Agregar túnel I2P comprueba que la interfaz seleccionada siga expuesta antes de crear una dirección. Las direcciones I2P existentes no cambian.',
+      'Al eliminar un túnel I2P ahora también se borran sus carpetas vacías y las claves de cifrado que I2P guardaba para su dirección.',
     de_DE:
-      '„I2P-Tunnel hinzufügen“ prüft vor dem Erstellen einer Adresse, ob die ausgewählte Schnittstelle noch freigegeben ist. Bestehende I2P-Adressen bleiben unverändert.',
+      'Beim Löschen eines I2P-Tunnels werden jetzt auch seine leeren Ordner und die Verschlüsselungsschlüssel entfernt, die I2P für seine Adresse gespeichert hat.',
     pl_PL:
-      'Akcja „Dodaj tunel I2P” przed utworzeniem adresu sprawdza, czy wybrany interfejs jest nadal udostępniony. Istniejące adresy I2P pozostają bez zmian.',
+      'Usunięcie tunelu I2P usuwa teraz także jego puste foldery i klucze szyfrowania przechowywane przez I2P dla jego adresu.',
     fr_FR:
-      'L’action « Ajouter un tunnel I2P » vérifie que l’interface sélectionnée est toujours exposée avant de créer une adresse. Les adresses I2P existantes restent inchangées.',
+      'La suppression d’un tunnel I2P supprime désormais aussi ses dossiers vides et les clés de chiffrement qu’I2P conservait pour son adresse.',
   },
   migrations: {
     up: async () => {},

@@ -62,12 +62,13 @@ One volume, holding the router's identity and every tunnel's keys.
 Paths below are relative to the volume root, so `etc/i2pd/i2pd.conf` is
 `/var/lib/i2pd/etc/i2pd/i2pd.conf` inside the container.
 
-| Path                               | Written by  | Holds                                            |
-| ---------------------------------- | ----------- | ------------------------------------------------ |
-| `config.json`                      | The package | The file model — see [File Models](#file-models) |
-| `etc/i2pd/i2pd.conf`               | The package | The generated router configuration               |
-| `etc/i2pd/tunnels.conf`            | The package | The generated tunnel definitions                 |
-| `tunnels/<pkg>/<host>/tunnel_<n>/` | The package | One tunnel's `.dat` key and its `hostname`       |
+| Path                               | Written by  | Holds                                                   |
+| ---------------------------------- | ----------- | ------------------------------------------------------- |
+| `config.json`                      | The package | The file model — see [File Models](#file-models)        |
+| `etc/i2pd/i2pd.conf`               | The package | The generated router configuration                      |
+| `etc/i2pd/tunnels.conf`            | The package | The generated tunnel definitions                        |
+| `tunnels/<pkg>/<host>/tunnel_<n>/` | The package | One tunnel's `.dat` key and its `hostname`              |
+| `destinations/<b32>.<type>.dat`    | i2pd        | One address's encryption keys, regenerated when missing |
 
 New destinations use Ed25519 signing and ElGamal encryption. The 679-byte `.dat` format is a 391-byte destination, a 256-byte encryption private key, then a 32-byte signing seed; the signing public key occupies the final 32 bytes of the destination's 128-byte signing field. On update, a stored key whose signing public key is all zero is replaced with a new key, and so a new address; the import field refuses such a key. Startup adjusts volume ownership without changing file modes.
 
@@ -179,7 +180,7 @@ Clears what the router has cached about the I2P network and restarts, so it sele
 
 The counterpart, also invoked through the plugin.
 
-- **What it changes:** removes one port binding from the address. The tunnel directory and **its key** are deleted only when that was the address's last binding — an address serving both an SSL and a plaintext port keeps its key until both are gone.
+- **What it changes:** removes one port binding from the address. The tunnel directory and **its key** are deleted only when that was the tunnel's last binding — an address serving both an SSL and a plaintext port keeps its key until both are gone. i2pd's `destinations/` files for the address go with it, unless another tunnel holds the same imported address.
 - **Deleting the last binding is irreversible.** The address cannot be reissued without the key it was derived from.
 - **Uninstalling a service has the same effect on its addresses.** The plugin deletes the tunnels and keys of a host that no longer exists, and leaves every other service's tunnels in place.
 
