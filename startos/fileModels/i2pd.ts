@@ -53,6 +53,19 @@ const shape = z.looseObject({
       z.record(z.string(), z.record(z.string(), i2pServiceEntryShape)),
     )
     .catch({}),
+  /** Addresses services serve themselves over SAM: package, host, internal port. */
+  ownAddresses: z
+    .record(
+      z.string(),
+      z.record(
+        z.string(),
+        z.record(
+          z.string(),
+          z.looseObject({ hostname: z.string().nullable() }).optional(),
+        ),
+      ),
+    )
+    .catch({}),
   floodfill: floodfillShape.catch({
     enabled: false,
   }),

@@ -94,6 +94,9 @@ export default {
     113: 'Usuario',
     114: 'Contraseña',
     115: 'Establezca una contraseña para iniciar sesión en la consola del router I2P',
+    116: 'Definir dirección propia',
+    117: 'Mostrar la dirección I2P que un servicio gestiona por sí mismo en uno de sus puertos',
+    118: 'Este servicio gestiona su propia dirección I2P en esta interfaz, por lo que no necesita un túnel. Active o desactive I2P en los ajustes del servicio.',
   },
   de_DE: {
     11: 'I2P-SOCKS-Proxy',
@@ -188,6 +191,9 @@ export default {
     113: 'Benutzername',
     114: 'Passwort',
     115: 'Legen Sie ein Passwort für die Anmeldung an der I2P-Routerkonsole fest',
+    116: 'Eigene Adresse festlegen',
+    117: 'Die I2P-Adresse anzeigen, die ein Dienst an einem seiner Ports selbst verwaltet',
+    118: 'Dieser Dienst verwaltet seine eigene I2P-Adresse an dieser Schnittstelle und benötigt daher keinen Tunnel. Schalten Sie I2P in den Einstellungen des Dienstes ein oder aus.',
   },
   pl_PL: {
     11: 'Proxy SOCKS I2P',
@@ -282,6 +288,9 @@ export default {
     113: 'Nazwa użytkownika',
     114: 'Hasło',
     115: 'Ustaw hasło, aby logować się do konsoli routera I2P',
+    116: 'Ustaw własny adres',
+    117: 'Wyświetl adres I2P, którym usługa sama zarządza na jednym ze swoich portów',
+    118: 'Ta usługa sama zarządza swoim adresem I2P na tym interfejsie, więc nie potrzebuje tunelu. Włącz lub wyłącz I2P w ustawieniach usługi.',
   },
   fr_FR: {
     11: 'Proxy SOCKS I2P',
@@ -376,5 +385,8 @@ export default {
     113: "Nom d'utilisateur",
     114: 'Mot de passe',
     115: 'Définissez un mot de passe pour vous connecter à la console du routeur I2P',
+    116: 'Définir sa propre adresse',
+    117: 'Afficher l’adresse I2P qu’un service gère lui-même sur l’un de ses ports',
+    118: 'Ce service gère sa propre adresse I2P sur cette interface et n’a donc pas besoin de tunnel. Activez ou désactivez I2P dans les paramètres du service.',
   },
 } as const satisfies Record<string, LangDict>

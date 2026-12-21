@@ -93,6 +93,9 @@ const dict = {
   Username: 113,
   Password: 114,
   'Set a password to sign in to the I2P Router Console': 115,
+  'Set Own Address': 116,
+  'List the I2P address a service manages itself on one of its ports': 117,
+  'This service manages its own I2P address on this interface, so it needs no tunnel. Turn I2P on or off in the settings of the service.': 118,
 } as const
 
 export type I18nKey = keyof typeof dict

@@ -99,6 +99,7 @@ export const deleteI2pTunnel = sdk.Action.withInput(
     const updatedConfig = {
       ...config,
       i2pServices,
+      ownAddresses: config?.ownAddresses ?? {},
       floodfill: config?.floodfill ?? { enabled: false },
       router: config?.router ?? defaultRouter,
       resetPending: config?.resetPending ?? false,

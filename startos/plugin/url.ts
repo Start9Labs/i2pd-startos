@@ -129,5 +129,48 @@ export const exportUrls = sdk.plugin.url.setupExportedUrls(
         }
       }
     }
+
+    const ownAddresses =
+      (await i2pdConfig.read((c) => c.ownAddresses).const(effects)) || {}
+    for (const [packageId, hosts] of Object.entries(ownAddresses)) {
+      for (const [hostId, bindings] of Object.entries(hosts)) {
+        let host: utils.FilledHost | null
+        try {
+          host = await sdk.host.get(effects, { hostId, packageId }).const()
+        } catch (e) {
+          console.warn(`Skipping ${packageId}/${hostId}: ${String(e)}`)
+          continue
+        }
+        if (!host) {
+          await i2pdConfig.merge(
+            effects,
+            { ownAddresses: { [packageId]: { [hostId]: undefined } } },
+            { allowWriteAfterConst: true },
+          )
+          continue
+        }
+        for (const [internalPort, own] of Object.entries(bindings)) {
+          if (!own?.hostname) continue
+          await sdk.plugin.url
+            .exportUrl(effects, {
+              hostnameInfo: {
+                packageId,
+                hostId,
+                internalPort: Number(internalPort),
+                ssl: false,
+                public: true,
+                hostname: own.hostname,
+                port: null,
+                info: null,
+              },
+              removeAction: null,
+              overflowActions: [],
+            })
+            .catch((e) => {
+              console.error('Failed to export url', e)
+            })
+        }
+      }
+    }
   },
 )

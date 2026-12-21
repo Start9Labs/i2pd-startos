@@ -134,7 +134,7 @@ Addresses for other services are not created here — they are requested from th
 
 ## Actions
 
-Five actions, and two of them are hidden.
+Six actions, and three of them are hidden.
 
 ### Configure Router
 
@@ -174,7 +174,7 @@ Clears what the router has cached about the I2P network and restarts, so it sele
 - **What it changes:** generates a key, derives the address, records the tunnel in the model, and regenerates the tunnel configuration.
 - **It can also import an existing key**, which is how an address is moved between servers.
 - **Repeat safety:** each run without an imported key produces a **new** address.
-- **It refuses** this package's own interfaces; disabled bindings or selected interfaces that are no longer exported; bindings with no bridge-reachable address; plaintext tunnels over TLS-only bindings; and duplicate port and SSL settings on an existing I2P address.
+- **It refuses** this package's own interfaces; a binding whose service manages its own address through Set Own Address; disabled bindings or selected interfaces that are no longer exported; bindings with no bridge-reachable address; plaintext tunnels over TLS-only bindings; and duplicate port and SSL settings on an existing I2P address.
 
 ### Delete I2P Tunnel — hidden
 
@@ -183,6 +183,15 @@ The counterpart, also invoked through the plugin.
 - **What it changes:** removes one port binding from the address. The tunnel directory and **its key** are deleted only when that was the tunnel's last binding — an address serving both an SSL and a plaintext port keeps its key until both are gone. i2pd's `destinations/` files for the address go with it, unless another tunnel holds the same imported address.
 - **Deleting the last binding is irreversible.** The address cannot be reissued without the key it was derived from.
 - **Uninstalling a service has the same effect on its addresses.** The plugin deletes the tunnels and keys of a host that no longer exists, and leaves every other service's tunnels in place.
+
+### Set Own Address — hidden
+
+Run by another service, never by a user. A service that creates its own destination over SAM, as Bitcoin does, runs it to claim one of its own bindings and report the address it serves there, if it has one.
+
+- **What it changes:** the binding's entry under `ownAddresses` in the model. The plugin lists the address in that interface's I2Pd section with no delete button, because the key belongs to the service and the router configuration has no tunnel for it.
+- **While a binding is claimed**, Add I2P Tunnel refuses it, even when the service has no address to list. Tunnels added earlier stay and can still be deleted.
+- **A service can claim only its own bindings.** StartOS supplies the caller's identity.
+- **A service calls it through `setupOwnI2pAddress`** from `i2pd-startos/startos/ownAddress`.
 
 ## Tasks
 
@@ -270,6 +279,7 @@ actions:
   - reset-router # only-running; queues a netDb wipe applied at next start
   - add-i2p-tunnel # hidden; invoked via the URL plugin
   - delete-i2p-tunnel # hidden; invoked via the URL plugin
+  - set-own-address # hidden; run by a service that serves its own address over SAM
 tasks:
   - set-console-password # important; while no console password is stored
 health_checks:

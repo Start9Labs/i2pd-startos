@@ -108,6 +108,25 @@ const inputSpec = InputSpec.of({
   }),
 }))
 
+async function refuseManagedBinding(binding: {
+  packageId: string
+  hostId: string
+  internalPort: number
+}) {
+  const config = await i2pdConfig.read().once()
+  if (
+    config?.ownAddresses[binding.packageId]?.[binding.hostId]?.[
+      String(binding.internalPort)
+    ]
+  ) {
+    throw new Error(
+      i18n(
+        'This service manages its own I2P address on this interface, so it needs no tunnel. Turn I2P on or off in the settings of the service.',
+      ),
+    )
+  }
+}
+
 export const addI2pTunnel = sdk.Action.withInput(
   'add-i2p-tunnel',
 
@@ -126,11 +145,12 @@ export const addI2pTunnel = sdk.Action.withInput(
 
     const meta = p?.urlPluginMetadata
     if (meta?.packageId && meta.hostId && meta.internalPort != null) {
-      const internalPort = meta.internalPort
+      const { packageId, hostId, internalPort } = meta
+      await refuseManagedBinding({ packageId, hostId, internalPort })
       noSsl = await sdk.host
         .get(
           effects,
-          { hostId: meta.hostId, packageId: meta.packageId },
+          { hostId, packageId },
           (host) => !host?.bindings[internalPort]?.options.addSsl,
         )
         .once()
@@ -164,6 +184,8 @@ export const addI2pTunnel = sdk.Action.withInput(
         i18n('I2P proxy interfaces cannot receive I2P tunnel addresses'),
       )
     }
+
+    await refuseManagedBinding({ packageId, hostId, internalPort })
 
     const host = await sdk.host.get(effects, { hostId, packageId }).once()
     const binding = host?.bindings[internalPort]
@@ -268,6 +290,7 @@ export const addI2pTunnel = sdk.Action.withInput(
     const updatedConfig = {
       ...config,
       i2pServices,
+      ownAddresses: config?.ownAddresses ?? {},
       floodfill: config?.floodfill ?? { enabled: false },
       router: config?.router ?? defaultRouter,
       resetPending: config?.resetPending ?? false,
