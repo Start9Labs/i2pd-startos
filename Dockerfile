@@ -1,6 +1,6 @@
-FROM alpine:edge@sha256:020dfcbaaf4cc1078bf2d9c7ba31a8466e334061dcd2f248001d68f79e52c000
+FROM alpine:edge@sha256:2dea97a48e36f00d50cb2bb9dda99384da355affd1e2041e85dcf20321d9cc83
 
-ARG I2PD_VERSION=3.0.0-r0
+ARG I2PD_VERSION=3.0.0.1-r0
 
 RUN apk add --no-cache i2pd=${I2PD_VERSION}
 
